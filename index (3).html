@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat App</title>
+<link rel="stylesheet" href="style.css">
+<script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+<div id="chat">
+  <div id="messages"></div>
+  <div id="input">
+    <input id="msgInput" placeholder="Escribe un mensaje..."/>
+    <button onclick="sendMessage()">Enviar</button>
+  </div>
+  <div id="privateSection">
+    <input id="privateUser" placeholder="Usuario privado"/>
+    <input id="privateText" placeholder="Mensaje privado"/>
+    <button onclick="sendPrivate()">Enviar privado</button>
+  </div>
+  <div id="adminSection" style="display:none;">
+    <button onclick="getAdminData()">Ver chats reportados</button>
+    <pre id="adminOutput"></pre>
+  </div>
+</div>
+
+<script>
+const socket = io();
+let username = prompt("Elige un nombre de usuario:");
+socket.emit("setUser", username);
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("msgInput");
+
+const adminSection = document.getElementById("adminSection");
+const adminOutput = document.getElementById("adminOutput");
+
+if(username === "ZeydraBS") adminSection.style.display = "block";
+
+socket.on("message", (data) => addMessage(`${data.user}: ${data.text}`));
+socket.on("system", (msg) => addMessage(`[${msg}]`, "system"));
+socket.on("privateMessage", ({from,to,text}) => {
+  addMessage(`(Privado ${from}->${to}): ${text}`, "private");
+});
+socket.on("adminData", (data) => {
+  adminOutput.textContent = JSON.stringify(data, null, 2);
+});
+
+function addMessage(msg, cls="msg") {
+  const div = document.createElement("div");
+  div.className = cls;
+  div.textContent = msg;
+  messages.appendChild(div);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function sendMessage(){
+  const text = input.value;
+  if(!text) return;
+  socket.emit("message", text);
+  input.value = "";
+}
+
+function sendPrivate(){
+  const to = document.getElementById("privateUser").value;
+  const text = document.getElementById("privateText").value;
+  if(!to||!text) return;
+  socket.emit("privateMessage", {to,text});
+  document.getElementById("privateText").value = "";
+}
+
+function getAdminData(){
+  socket.emit("adminRequest");
+}
+</script>
+</body>
+</html>

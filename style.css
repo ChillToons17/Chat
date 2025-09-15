@@ -1,0 +1,9 @@
+body{font-family:sans-serif;background:#0f1724;color:#fff;margin:0}
+#chat{display:flex;flex-direction:column;height:100vh;padding:10px}
+#messages{flex:1;overflow-y:auto;margin-bottom:10px}
+.msg{margin:5px 0}
+#input,input,button,#privateSection,input{margin:2px 0}
+input{padding:8px;border-radius:6px;border:none}
+button{padding:8px 12px;border-radius:6px;background:#7bd389;border:none;color:#012;cursor:pointer}
+#privateSection{display:flex;flex-direction:column}
+#adminOutput{background:#111827;padding:5px;border-radius:6px;overflow:auto;height:150px}
